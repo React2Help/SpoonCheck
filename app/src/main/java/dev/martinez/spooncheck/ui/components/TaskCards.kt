@@ -47,6 +47,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,7 +98,8 @@ fun SwipeToDismissCard(
     task: Task,
     modifier: Modifier = Modifier,
 ) {
-
+    val rememberedOnSwipeLeft by rememberUpdatedState(onSwipeLeft)
+    val rememberOnSwipeRight by rememberUpdatedState(onSwipeRight)
     val state =
         rememberSwipeToDismissBoxState(
             positionalThreshold = { totalDistance -> totalDistance * THRESHOLD },
@@ -112,7 +114,7 @@ fun SwipeToDismissCard(
             delay(animationDuration.toLong())
             scope.launch {
                 try {
-                    onSwipeRight(task.id)
+                    rememberOnSwipeRight(task.id)
                 } catch (e: Exception) {
                     isRemoved = false
                     isWorking = false
@@ -190,7 +192,7 @@ fun SwipeToDismissCard(
                         isWorking = true
                         scope.launch {
                             try {
-                                onSwipeLeft(task.id)
+                                rememberedOnSwipeLeft(task.id)
                             } catch (e: Exception) {
                                 isWorking = false
                                 state.reset()
