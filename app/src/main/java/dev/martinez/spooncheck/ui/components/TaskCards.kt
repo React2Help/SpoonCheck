@@ -1,7 +1,17 @@
-@file:Suppress("MagicNumber", "LongMethod", "UnusedPrivateMember", "TooGenericExceptionCaught", "SwallowedException")
+@file:Suppress(
+    "MagicNumber",
+    "LongMethod",
+    "UnusedPrivateMember",
+    "TooGenericExceptionCaught",
+    "SwallowedException",
+)
 
 package dev.martinez.spooncheck.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -31,6 +41,7 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +66,7 @@ import dev.martinez.spooncheck.theme.fourth
 import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlin.time.Clock
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -92,164 +104,188 @@ fun SwipeToDismissCard(
         )
     val scope = rememberCoroutineScope()
     var isWorking by remember { mutableStateOf(false) }
-    SwipeToDismissBox(
-        modifier = modifier,
-        state = state,
-        backgroundContent = {
-            val color =
-                when (state.dismissDirection) {
-                    SwipeToDismissBoxValue.StartToEnd -> {
-                        MaterialTheme.colorScheme.secondary
-                    }
-                    SwipeToDismissBoxValue.EndToStart -> {
-                        MaterialTheme.colorScheme.error
-                    }
-                    SwipeToDismissBoxValue.Settled -> {
-                        Color.Transparent
-                    }
+
+    var isRemoved by remember { mutableStateOf(false) }
+    val animationDuration = 300
+    LaunchedEffect(isRemoved) {
+        if (isRemoved) {
+            delay(animationDuration.toLong())
+            scope.launch {
+                try {
+                    onSwipeRight(task.id)
+                } catch (e: Exception) {
+                    isRemoved = false
+                    isWorking = false
+                    state.reset()
                 }
-            Box(
-                modifier = Modifier.fillMaxSize().background(color).padding(horizontal = 20.dp),
-                contentAlignment =
-                    if (state.dismissDirection == SwipeToDismissBoxValue.StartToEnd)
-                        Alignment.CenterStart
-                    else Alignment.CenterEnd,
-            ) {
-                if (isWorking) {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.onSecondary,
-                        modifier = Modifier.size(24.dp),
-                    )
-                } else {
-                    if (state.dismissDirection == SwipeToDismissBoxValue.StartToEnd) {
-                        Icon(
-                            painter = painterResource(R.drawable.done_outline_24dp),
-                            contentDescription = "Delete",
-                            tint = MaterialTheme.colorScheme.onError,
+            }
+        }
+    }
+    AnimatedVisibility(
+        visible = !isRemoved,
+        exit =
+            fadeOut(animationSpec = tween(durationMillis = animationDuration)) +
+                shrinkVertically(animationSpec = tween(durationMillis = animationDuration)),
+    ) {
+        SwipeToDismissBox(
+            modifier = modifier,
+            state = state,
+            backgroundContent = {
+                val color =
+                    when (state.dismissDirection) {
+                        SwipeToDismissBoxValue.StartToEnd -> {
+                            MaterialTheme.colorScheme.secondary
+                        }
+
+                        SwipeToDismissBoxValue.EndToStart -> {
+                            MaterialTheme.colorScheme.error
+                        }
+
+                        SwipeToDismissBoxValue.Settled -> {
+                            Color.Transparent
+                        }
+                    }
+                Box(
+                    modifier = Modifier.fillMaxSize().background(color).padding(horizontal = 20.dp),
+                    contentAlignment =
+                        if (state.dismissDirection == SwipeToDismissBoxValue.StartToEnd)
+                            Alignment.CenterStart
+                        else Alignment.CenterEnd,
+                ) {
+                    if (isWorking) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.onSecondary,
                             modifier = Modifier.size(24.dp),
                         )
                     } else {
-                        Icon(
-                            painter = painterResource(R.drawable.delete_24dp),
-                            contentDescription = "Delete",
-                            tint = MaterialTheme.colorScheme.onError,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-                }
-            }
-        },
-        enableDismissFromStartToEnd = true,
-        enableDismissFromEndToStart = true,
-        gesturesEnabled = state.settledValue == SwipeToDismissBoxValue.Settled && !isWorking,
-        onDismiss = { direction ->
-            when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> {
-                    isWorking = true
-                    scope.launch {
-                        try {
-                            onSwipeRight(task.id)
-                        } catch (e: Exception) {
-                            isWorking = false
-                            state.reset()
+                        if (state.dismissDirection == SwipeToDismissBoxValue.StartToEnd) {
+                            Icon(
+                                painter = painterResource(R.drawable.done_outline_24dp),
+                                contentDescription = "Delete",
+                                tint = MaterialTheme.colorScheme.onError,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        } else {
+                            Icon(
+                                painter = painterResource(R.drawable.delete_24dp),
+                                contentDescription = "Delete",
+                                tint = MaterialTheme.colorScheme.onError,
+                                modifier = Modifier.size(24.dp),
+                            )
                         }
                     }
                 }
+            },
+            enableDismissFromStartToEnd = true,
+            enableDismissFromEndToStart = true,
+            gesturesEnabled = state.settledValue == SwipeToDismissBoxValue.Settled && !isWorking,
+            onDismiss = { direction ->
+                when (direction) {
+                    SwipeToDismissBoxValue.StartToEnd -> {
+                        isWorking = true
+                        isRemoved = true
+                    }
 
-                SwipeToDismissBoxValue.EndToStart -> {
-                    isWorking = true
-                    scope.launch {
-                        try {
-                            onSwipeLeft(task.id)
-                        } catch (e: Exception) {
-                            isWorking = false
-                            state.reset()
+                    SwipeToDismissBoxValue.EndToStart -> {
+                        isWorking = true
+                        scope.launch {
+                            try {
+                                onSwipeLeft(task.id)
+                            } catch (e: Exception) {
+                                isWorking = false
+                                state.reset()
+                            }
                         }
                     }
-                }
 
-                SwipeToDismissBoxValue.Settled -> {
-                    /* NO-OP*/
+                    SwipeToDismissBoxValue.Settled -> {
+                        /* NO-OP*/
+                    }
                 }
-            }
-        },
-    ) {
-        Card(
-            onClick = { onClick(task.id) },
-            modifier = Modifier.height(80.dp).fillMaxWidth(),
+            },
         ) {
-            Row(
-                modifier = Modifier.background(MaterialTheme.colorScheme.fourth).fillMaxSize(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+            Card(
+                onClick = { onClick(task.id) },
+                modifier = Modifier.height(80.dp).fillMaxWidth(),
             ) {
-                Column(
-                    Modifier.weight(3f).padding(5.dp),
-                ) { // LHS
-                    Text(task.title, fontWeight = FontWeight.W900)
-                    Text(task.description)
-                }
-
-                val categoryModifier = Modifier.background(priorityColor(task.priority))
-                Column( // RHS
-                    modifier =
-                        categoryModifier.fillMaxHeight().fillMaxWidth().padding(5.dp).weight(1.25f),
-                    horizontalAlignment = Alignment.Start,
+                Row(
+                    modifier = Modifier.background(MaterialTheme.colorScheme.fourth).fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Row {
-                        Icon(
-                            painter = painterResource(R.drawable.spoon),
-                            contentDescription = "Spoon icon",
-                            Modifier.size(18.dp, 18.dp),
-                        )
-                        Text("${task.spoons}")
+                    Column(
+                        Modifier.weight(3f).padding(5.dp),
+                    ) { // LHS
+                        Text(task.title, fontWeight = FontWeight.W900)
+                        Text(task.description)
                     }
-                    Row {
-                        Icon(
-                            contentDescription = "low priority symbol",
-                            painter =
-                                painterResource(
-                                    R.drawable.stat_2_24dp,
-                                ),
-                            modifier = Modifier.size(18.dp, 18.dp),
-                        )
-                        Text("${task.priority}")
-                    }
-                    Row {
-                        Icon(
-                            modifier = Modifier.size(18.dp, 18.dp),
-                            contentDescription = "Clock Symbol",
-                            painter =
-                                painterResource(
-                                    R.drawable.schedule_24dp,
-                                ),
-                        )
-                        val twelveHourFormat = LocalTime.Format {
-                            amPmHour(padding = Padding.ZERO)
-                            char(':')
-                            minute()
-                            char(' ')
-                            amPmMarker("AM", "PM")
+
+                    val categoryModifier = Modifier.background(priorityColor(task.priority))
+                    Column(
+                        // RHS
+                        modifier =
+                            categoryModifier
+                                .fillMaxHeight()
+                                .fillMaxWidth()
+                                .padding(5.dp)
+                                .weight(1.25f),
+                        horizontalAlignment = Alignment.Start,
+                    ) {
+                        Row {
+                            Icon(
+                                painter = painterResource(R.drawable.spoon),
+                                contentDescription = "Spoon icon",
+                                Modifier.size(18.dp, 18.dp),
+                            )
+                            Text("${task.spoons}")
                         }
-                        Text(task.dueTime.format(twelveHourFormat))
-                    }
-                    Row {
-                        Icon(
-                            modifier = Modifier.size(18.dp, 18.dp),
-                            contentDescription = "Calendar Symbol",
-                            painter =
-                                painterResource(
-                                    R.drawable.calendar_month_24dp,
-                                ),
-                        )
-                        val dateFormat = LocalDate.Format {
-                            monthNumber()
-                            char('/')
-                            day()
-                            char('/')
-                            year()
+                        Row {
+                            Icon(
+                                contentDescription = "low priority symbol",
+                                painter =
+                                    painterResource(
+                                        R.drawable.stat_2_24dp,
+                                    ),
+                                modifier = Modifier.size(18.dp, 18.dp),
+                            )
+                            Text("${task.priority}")
                         }
-                        Text(task.dueDate.format(dateFormat))
+                        Row {
+                            Icon(
+                                modifier = Modifier.size(18.dp, 18.dp),
+                                contentDescription = "Clock Symbol",
+                                painter =
+                                    painterResource(
+                                        R.drawable.schedule_24dp,
+                                    ),
+                            )
+                            val twelveHourFormat = LocalTime.Format {
+                                amPmHour(padding = Padding.ZERO)
+                                char(':')
+                                minute()
+                                char(' ')
+                                amPmMarker("AM", "PM")
+                            }
+                            Text(task.dueTime.format(twelveHourFormat))
+                        }
+                        Row {
+                            Icon(
+                                modifier = Modifier.size(18.dp, 18.dp),
+                                contentDescription = "Calendar Symbol",
+                                painter =
+                                    painterResource(
+                                        R.drawable.calendar_month_24dp,
+                                    ),
+                            )
+                            val dateFormat = LocalDate.Format {
+                                monthNumber()
+                                char('/')
+                                day()
+                                char('/')
+                                year()
+                            }
+                            Text(task.dueDate.format(dateFormat))
+                        }
                     }
                 }
             }
