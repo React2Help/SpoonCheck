@@ -10,13 +10,13 @@ import dev.martinez.spooncheck.modelsandstate.TaskListFilterOptions
 import dev.martinez.spooncheck.modelsandstate.TaskListUIState
 import dev.martinez.spooncheck.repositories.TaskRepository
 import dev.martinez.spooncheck.viewmodels.TaskListViewModel
+import kotlin.random.Random
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -28,22 +28,17 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import kotlin.random.Random
 
 /**
  * JVM unit tests for the current TaskListViewModel contract.
  *
- * These tests intentionally characterize the current Boolean navigation flags
- * and ignored repository failures. When navigation becomes one-time effects and
- * mutations report errors to the UI, replace the related assertions with the
- * target-contract tests in ViewModel-Unit-Test-Plan.md.
+ * These tests intentionally characterize the current Boolean navigation flags and ignored
+ * repository failures. When navigation becomes one-time effects and mutations report errors to the
+ * UI, replace the related assertions with the target-contract tests in ViewModel-Unit-Test-Plan.md.
  */
 class TaskListViewModelTest {
 
-    private lateinit var dispatcher: TestDispatcher
-
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule()
+    @get:Rule val mainDispatcherRule = MainDispatcherRule()
 
     @Test
     fun `initial state shows only incomplete tasks using Todo filter`() = runTest {
@@ -85,7 +80,11 @@ class TaskListViewModelTest {
             advanceUntilIdle()
 
             assertEquals(case.name, case.filter, viewModel.uiState.value.listFilterOption)
-            assertEquals(case.name, case.expectedTaskIds, viewModel.uiState.value.tasks.map(Task::id))
+            assertEquals(
+                case.name,
+                case.expectedTaskIds,
+                viewModel.uiState.value.tasks.map(Task::id),
+            )
         }
     }
 

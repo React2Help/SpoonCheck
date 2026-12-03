@@ -26,9 +26,10 @@ multiplatformSettings = "1.3.0"
 vico = "3.3.1"
 
 junit = "4.13.2"
-androidxJunit = "1.3.0"
+androidxJunit = "1.1.5"
 espresso = "3.7.0"
 material3 = "1.5.0"
+uiTestJunit4 = "1.13.0"
 
 [libraries]
 # Android
@@ -79,6 +80,7 @@ androidx-junit = { module = "androidx.test.ext:junit", version.ref = "androidxJu
 androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espresso" }
 androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4", version.ref = "uiTestJunit4" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

@@ -8,13 +8,13 @@ import kotlin.random.Random
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
-private const val FixtureSeed = 5_023
+private const val FIXTURESEED = 5_023
 
 fun generatedTasks(
     count: Int,
     firstId: Long = 1L,
     completedIndexes: Set<Int> = emptySet(),
-    seed: Int = FixtureSeed,
+    seed: Int = FIXTURESEED,
 ): List<Task> {
     val random = Random(seed)
     return List(count) { index ->
@@ -36,7 +36,7 @@ fun generatedEvents(
     count: Int,
     firstId: Long = 1L,
     completedIndexes: Set<Int> = emptySet(),
-    seed: Int = FixtureSeed,
+    seed: Int = FIXTURESEED,
 ): List<Event> {
     val random = Random(seed)
     return List(count) { index ->
@@ -62,7 +62,12 @@ fun taskFixture(
     dueTime: LocalTime = LocalTime(12, 0),
     spoons: Int = 1,
 ): Task =
-    generatedTasks(count = 1, firstId = id, completedIndexes = if (isDone) setOf(0) else emptySet(), seed = id.toInt())
+    generatedTasks(
+            count = 1,
+            firstId = id,
+            completedIndexes = if (isDone) setOf(0) else emptySet(),
+            seed = id.toInt(),
+        )
         .single()
         .copy(priority = priority, dueDate = dueDate, dueTime = dueTime, spoons = spoons)
 
