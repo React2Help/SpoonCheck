@@ -19,8 +19,8 @@ fun SettingsRoute(
     SettingsScreenGen(
         onAction = { action -> viewModel.onAction(action) },
         state = uiState.value,
-        { onNavigateToTaskCreationDateEnable },
-        { onNavigateToTaskCreationDateDisable },
+        { onNavigateToTaskCreationDateEnable() },
+        { onNavigateToTaskCreationDateDisable() },
         onNavigateBack = { onNavigateBack() },
     )
 }

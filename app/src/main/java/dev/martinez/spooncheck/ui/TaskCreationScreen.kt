@@ -145,35 +145,36 @@ fun TaskCreationScreenGen(
                 },
                 floatingActionButton = {
                     FloatingActionButton(
-                        onClick = { // verify, save, navigate
-                            val isTitleOk = uiState.titleFieldState.text.isNotBlank()
+                        onClick = {
+                            val title = uiState.titleFieldState.text.toString()
+                            val dateText = uiState.dateFieldState.text.toString()
 
-                            val dateCheck = isValidDate(uiState.dateFieldState.text.toString())
-
-                            val isDateOk = !isDateFieldEnabled || dateCheck
+                            val isTitleOk = title.isNotBlank()
+                            val isDateOk =
+                                !isDateFieldEnabled ||
+                                    (dateText.isNotBlank() && isValidDate(dateText))
 
                             onAction(TaskCreationActions.SetTitleError(!isTitleOk))
-
                             onAction(
                                 TaskCreationActions.SetDateError(isDateFieldEnabled && !isDateOk),
                             )
 
-                            if (
-                                isTitleOk && isDateOk
-                            ) { // todo: Change Save() to accept all fields and be responsible
-                                // for creating its own instance of task and saving it.
+                            if (isTitleOk && isDateOk) {
+                                val dueDate = if (isDateFieldEnabled) TextToDate(dateText) else null
+
                                 onAction(
                                     TaskCreationActions.Save(
-                                        uiState.titleFieldState.text.toString(),
-                                        uiState.descriptionFieldState.text.toString(),
-                                        uiState.priority,
-                                        uiState.category,
-                                        TextToDate(uiState.dateFieldState.text.toString()),
-                                        LocalTime(
-                                            hour = uiState.timePickerState.hour,
-                                            minute = uiState.timePickerState.minute,
-                                        ),
-                                        uiState.spoons,
+                                        title = title,
+                                        description = uiState.descriptionFieldState.text.toString(),
+                                        priority = uiState.priority,
+                                        category = uiState.category,
+                                        dueDate = dueDate,
+                                        dueTime =
+                                            LocalTime(
+                                                hour = uiState.timePickerState.hour,
+                                                minute = uiState.timePickerState.minute,
+                                            ),
+                                        spoons = uiState.spoons,
                                     ),
                                 )
                                 onNavigateToTaskList()
@@ -257,7 +258,7 @@ fun TaskCreationScreenGen(
                             contentDescription = "Clear Description",
                             modifier =
                                 Modifier.size(18.dp).clickable {
-                                    uiState.titleFieldState.clearText()
+                                    uiState.descriptionFieldState.clearText()
                                 },
                         )
                     },
@@ -390,7 +391,7 @@ fun DueDateAndNotifications(
                 OutlinedTextField(
                     state = dateFieldState,
                     label = { Text("mm/dd/yy") },
-                    enabled = isDateFieldEnabled,
+                    enabled = isDateFieldEnabled, // when disabled, date defaults to today
                     isError = dateError,
                     supportingText = { if (dateError) Text("Enter a valid date (e.g. 12/22/26)") },
                     trailingIcon = {

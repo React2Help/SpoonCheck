@@ -11,7 +11,7 @@ plugins {
 android {
     namespace = "dev.martinez.spooncheck"
     compileSdk = libs.versions.compileSdk.get().toInt()
-
+    compileSdkMinor = 1
     defaultConfig {
         applicationId = "dev.martinez.spooncheck"
         minSdk = libs.versions.minSdk.get().toInt()
@@ -67,7 +67,7 @@ dependencies {
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
@@ -93,6 +93,6 @@ dependencies {
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

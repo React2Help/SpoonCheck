@@ -363,8 +363,8 @@ fun UnsavedChangesCard(modifier: Modifier = Modifier) {
 fun SettingsScreenGen(
     onAction: (SettingsActions) -> Unit,
     state: SettingsUIState,
-    onNavigateToTaskCreationDateEnable: () -> () -> Unit,
-    onNavigateToTaskCreationDateDisable: () -> () -> Unit,
+    onNavigateToTaskCreationDateEnable: () -> Unit,
+    onNavigateToTaskCreationDateDisable: () -> Unit,
     onNavigateBack: () -> Unit,
 ) {
     // selectedTheme here used for demonstration, use savedTheme on all other pages
@@ -755,8 +755,8 @@ private fun SettingsScreenForestPreview() {
     SettingsScreenGen(
         onAction = {},
         state = SettingsUIState(selectedTheme = AppTheme.FOREST),
-        onNavigateToTaskCreationDateEnable = { {} },
-        onNavigateToTaskCreationDateDisable = { {} },
+        onNavigateToTaskCreationDateEnable = {},
+        onNavigateToTaskCreationDateDisable = {},
         {},
     )
 }
@@ -767,8 +767,8 @@ private fun SettingsScreenBeachPreview() {
     SettingsScreenGen(
         onAction = {},
         state = SettingsUIState(selectedTheme = AppTheme.BEACH),
-        onNavigateToTaskCreationDateEnable = { {} },
-        onNavigateToTaskCreationDateDisable = { {} },
+        onNavigateToTaskCreationDateEnable = {},
+        onNavigateToTaskCreationDateDisable = {},
         {},
     )
 }

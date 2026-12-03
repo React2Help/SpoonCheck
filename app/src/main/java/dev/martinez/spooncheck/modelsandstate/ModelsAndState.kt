@@ -138,7 +138,7 @@ sealed interface TaskCreationActions { // defining types for our actions, so the
         val description: String,
         val priority: Priority,
         val category: Category,
-        val dueDate: LocalDate,
+        val dueDate: LocalDate?,
         val dueTime: LocalTime,
         val spoons: Int,
     ) : TaskCreationActions
