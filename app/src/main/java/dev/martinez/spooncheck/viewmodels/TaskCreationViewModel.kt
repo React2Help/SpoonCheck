@@ -1,3 +1,5 @@
+@file:Suppress("LongMethod", "CyclomaticComplexMethod")
+
 package dev.martinez.spooncheck.viewmodels
 
 import androidx.compose.foundation.text.input.TextFieldState
@@ -67,16 +69,32 @@ class TaskCreationViewModel(
         just accept the boilerplate.
         */
         when (action) {
-            is TaskCreationActions.Save ->
-                saveTask(
-                    action.title,
-                    action.description,
-                    action.priority,
-                    action.category,
-                    action.dueDate,
-                    action.dueTime,
-                    action.spoons,
-                )
+            is TaskCreationActions.Save -> {
+                if (
+                    action.dueDate == null
+                ) { // dueDate is null when TaskCreationScreen disables the Due Date input field.
+                    // The app defaults to Today as the due date.
+                    saveTask(
+                        action.title,
+                        action.description,
+                        action.priority,
+                        action.category,
+                        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date,
+                        action.dueTime,
+                        action.spoons,
+                    )
+                } else {
+                    saveTask(
+                        action.title,
+                        action.description,
+                        action.priority,
+                        action.category,
+                        action.dueDate,
+                        action.dueTime,
+                        action.spoons,
+                    )
+                }
+            }
             is TaskCreationActions.Cancel -> cancelTask()
             is TaskCreationActions.OnCategoryChanged -> {
                 _uiState.update { currentState -> currentState.copy(category = action.category) }

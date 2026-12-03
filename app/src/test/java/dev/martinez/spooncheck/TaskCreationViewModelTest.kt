@@ -1,9 +1,12 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package dev.martinez.spooncheck
 
 import dev.martinez.spooncheck.modelsandstate.Category
 import dev.martinez.spooncheck.modelsandstate.Priority
 import dev.martinez.spooncheck.modelsandstate.TaskCreationActions
 import dev.martinez.spooncheck.viewmodels.TaskCreationViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -59,7 +62,16 @@ class TaskCreationViewModelTest {
     fun `save maps every action value to repository task`() = runTest {
         val repository = FakeTaskRepository()
         val viewModel = TaskCreationViewModel(repository)
-        val action = TaskCreationActions.Save("", "details", Priority.Critical, Category.School, LocalDate(2026, 12, 1), LocalTime(9, 30), 4)
+        val action =
+            TaskCreationActions.Save(
+                "",
+                "details",
+                Priority.Critical,
+                Category.School,
+                LocalDate(2026, 12, 1),
+                LocalTime(9, 30),
+                4,
+            )
         viewModel.onAction(action)
         advanceUntilIdle()
 
@@ -76,9 +88,20 @@ class TaskCreationViewModelTest {
 
     @Test
     fun `failed save leaves wasSaved false and cancel does not save`() = runTest {
-        val repository = FakeTaskRepository().apply { saveResult = Result.failure(IllegalStateException()) }
+        val repository =
+            FakeTaskRepository().apply { saveResult = Result.failure(IllegalStateException()) }
         val viewModel = TaskCreationViewModel(repository)
-        viewModel.onAction(TaskCreationActions.Save("title", "description", Priority.Low, Category.Work, LocalDate(2026, 1, 1), LocalTime(1, 0), 1))
+        viewModel.onAction(
+            TaskCreationActions.Save(
+                "title",
+                "description",
+                Priority.Low,
+                Category.Work,
+                LocalDate(2026, 1, 1),
+                LocalTime(1, 0),
+                1,
+            ),
+        )
         advanceUntilIdle()
         assertFalse(viewModel.uiState.value.wasSaved)
 

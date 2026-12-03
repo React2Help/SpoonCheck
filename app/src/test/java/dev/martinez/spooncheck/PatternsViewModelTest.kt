@@ -1,9 +1,12 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package dev.martinez.spooncheck
 
-import dev.martinez.spooncheck.modelsandstate.DayRange
 import dev.martinez.spooncheck.database.Event
 import dev.martinez.spooncheck.database.Task
+import dev.martinez.spooncheck.modelsandstate.DayRange
 import dev.martinez.spooncheck.viewmodels.PatternsViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -19,12 +22,18 @@ class PatternsViewModelTest {
 
     @Test
     fun `completed task and event counts are independently derived`() = runTest {
-        val cases = listOf(
-            Case(emptyList(), emptyList(), 0, 0),
-            Case(generatedTasks(3, completedIndexes = setOf(0, 2)), emptyList(), 2, 0),
-            Case(emptyList(), generatedEvents(3, completedIndexes = setOf(1)), 0, 1),
-            Case(generatedTasks(4, completedIndexes = setOf(1, 3)), generatedEvents(2, completedIndexes = setOf(0)), 2, 1),
-        )
+        val cases =
+            listOf(
+                Case(emptyList(), emptyList(), 0, 0),
+                Case(generatedTasks(3, completedIndexes = setOf(0, 2)), emptyList(), 2, 0),
+                Case(emptyList(), generatedEvents(3, completedIndexes = setOf(1)), 0, 1),
+                Case(
+                    generatedTasks(4, completedIndexes = setOf(1, 3)),
+                    generatedEvents(2, completedIndexes = setOf(0)),
+                    2,
+                    1,
+                ),
+            )
         cases.forEach { case ->
             val viewModel =
                 PatternsViewModel(FakeTaskRepository(case.tasks), FakeEventRepository(case.events))
@@ -51,7 +60,9 @@ class PatternsViewModelTest {
     }
 
     private fun TestScope.observe(viewModel: PatternsViewModel) {
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect()
+        }
         advanceUntilIdle()
     }
 

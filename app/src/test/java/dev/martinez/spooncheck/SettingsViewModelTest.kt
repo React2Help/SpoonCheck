@@ -24,13 +24,26 @@ class SettingsViewModelTest {
 
     @Test
     fun `edits update their field and mark state dirty`() {
-        val cases = listOf(
-            SettingsActions.OnNotificationsChanged(false) to { state: SettingsUIState -> !state.notificationsEnabled },
-            SettingsActions.OnThemeChanged(AppTheme.DARK) to { state -> state.selectedTheme == AppTheme.DARK },
-            SettingsActions.OnNameChanged("Renée") to { state -> state.userName == "Renée" },
-            SettingsActions.OnEmailChanged("not-an-email") to { state -> state.userEmail == "not-an-email" },
-            SettingsActions.OnPasswordChanged("long password") to { state -> state.password == "long password" },
-        )
+        val cases =
+            listOf(
+                SettingsActions.OnNotificationsChanged(false) to
+                    { state: SettingsUIState ->
+                        !state.notificationsEnabled
+                    },
+                SettingsActions.OnThemeChanged(AppTheme.DARK) to
+                    { state ->
+                        state.selectedTheme == AppTheme.DARK
+                    },
+                SettingsActions.OnNameChanged("Renée") to { state -> state.userName == "Renée" },
+                SettingsActions.OnEmailChanged("not-an-email") to
+                    { state ->
+                        state.userEmail == "not-an-email"
+                    },
+                SettingsActions.OnPasswordChanged("long password") to
+                    { state ->
+                        state.password == "long password"
+                    },
+            )
         cases.forEach { (action, assertion) ->
             val viewModel = SettingsViewModel(FakeThemeRepository(AppTheme.FOREST))
             viewModel.onAction(action)
