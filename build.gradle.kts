@@ -104,3 +104,14 @@ tasks.register("detektBaselineAll") {
         rootProject.file("config/detekt/baseline.xml").writeText(mergedBaseline)
     }
 }
+
+// increasing parallelization for test runners
+tasks.withType<Test>().configureEach {
+    // Cap RAM per test worker JVM so tests never balloon
+    maxHeapSize = "512m"
+
+    // Only spin up multiple parallel test JVMs on GitHub Actions
+    if (System.getenv("CI") == "true") {
+        maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+    }
+}
