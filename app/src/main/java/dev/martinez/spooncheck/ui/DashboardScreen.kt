@@ -112,6 +112,7 @@ fun DashboardScreen(
     onNavigateToPatterns: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToTaskCreation: () -> Unit,
+    onNavigateToTaskDetails: (Long) -> Unit,
     onAction: (DashboardActions) -> Unit,
     state: DashboardUIState,
     modifier: Modifier = Modifier,
@@ -168,7 +169,7 @@ fun DashboardScreen(
                 state = state,
                 progress = animatedProgress,
                 contentPadding = paddingValues,
-                onViewTasks = { onAction(DashboardActions.OnViewTasks) },
+                onViewTasks = { onNavigateToTasks() },
                 onImportantTaskComplete = { task ->
                     showTaskCompletedSnackbar(
                         task = task,
@@ -177,7 +178,7 @@ fun DashboardScreen(
                         onAction = onAction,
                     )
                 },
-                onTaskClick = { task -> onAction(DashboardActions.OnTaskClick(task.id)) },
+                onTaskClick = { taskId -> onNavigateToTaskDetails(taskId) },
                 onPlusRestDay = { onAction(DashboardActions.OnAddRestDay) },
             )
         }
@@ -202,7 +203,7 @@ private fun DashboardContent(
     contentPadding: PaddingValues,
     onViewTasks: () -> Unit,
     onImportantTaskComplete: (Task) -> Unit,
-    onTaskClick: (Task) -> Unit,
+    onTaskClick: (Long) -> Unit,
     onPlusRestDay: () -> Unit,
 ) {
     LazyColumn(
@@ -223,7 +224,7 @@ private fun DashboardContent(
             DashboardImportantTasksCard(
                 tasks = state.importantTasks,
                 onTaskComplete = onImportantTaskComplete,
-                onTaskClick = onTaskClick,
+                onTaskClick = { taskId -> onTaskClick(taskId) },
             )
         }
         item {
@@ -366,5 +367,6 @@ private fun DashboardScreenPreview() {
         onNavigateToTaskCreation = {},
         onAction = viewModel::onAction,
         state = state,
+        onNavigateToTaskDetails = { TODO() },
     )
 }

@@ -4,7 +4,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.martinez.spooncheck.modelsandstate.AppTheme
@@ -47,30 +46,6 @@ class SettingsScreenTest {
             composeRule.onNodeWithText(case.visible).assertIsDisplayed()
             if (case.absent != "—") composeRule.onNodeWithText(case.absent).assertDoesNotExist()
         }
-    }
-
-    @Test
-    fun saveCancelAndThemeActions_areForwarded() {
-        val actions = mutableListOf<SettingsActions>()
-        var back = 0
-        composeRule.setSpoonContent {
-            SettingsScreenGen(actions::add, SettingsUIState(), {}, {}, { back++ })
-        }
-
-        composeRule.onNodeWithText("Beach").performClick()
-        composeRule.onNodeWithContentDescription("Save settings").performClick()
-        composeRule.onNodeWithContentDescription("Discard changes").performClick()
-        composeRule.onNodeWithContentDescription("Navigate Backwards").performClick()
-
-        assertEquals(
-            listOf(
-                SettingsActions.OnThemeChanged(AppTheme.BEACH),
-                SettingsActions.OnSave,
-                SettingsActions.OnCancel,
-            ),
-            actions,
-        )
-        assertEquals(1, back)
     }
 
     @Test

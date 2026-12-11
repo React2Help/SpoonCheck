@@ -390,44 +390,46 @@ fun SettingsScreenGen(
                 )
             },
             bottomBar = {
-                BottomAppBar(
-                    actions = {
-                        IconButton(
-                            onClick = {
-                                onAction(SettingsActions.OnCancel) // reverts to the saved theme
-                                onNavigateToTaskCreationDateEnable()
-                            },
-                        ) {
-                            Icon(
-                                painter =
-                                    painterResource(
-                                        R.drawable.cancel_24dp,
-                                    ),
-                                contentDescription = "Discard changes",
-                                modifier = Modifier.size(32.dp),
-                            )
-                        }
-                    },
-                    floatingActionButton = {
-                        FloatingActionButton(
-                            onClick = {
-                                onAction(SettingsActions.OnSave) // saves the selected theme
-                                onNavigateToTaskCreationDateDisable()
-                            },
-                            containerColor = MaterialTheme.colorScheme.secondary,
-                            contentColor = MaterialTheme.colorScheme.onSecondary,
-                        ) {
-                            Icon(
-                                painter =
-                                    painterResource(
-                                        R.drawable.check_24dp,
-                                    ),
-                                contentDescription = "Save settings",
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
-                    },
-                )
+                if (state.hasUnsavedChanges) {
+                    BottomAppBar(
+                        actions = {
+                            IconButton(
+                                onClick = {
+                                    onAction(SettingsActions.OnCancel) // reverts to the saved theme
+                                },
+                            ) {
+                                Icon(
+                                    painter =
+                                        painterResource(
+                                            R.drawable.cancel_24dp,
+                                        ),
+                                    contentDescription = "Discard changes",
+                                    modifier = Modifier.size(32.dp),
+                                )
+                            }
+                        },
+                        floatingActionButton = {
+                            FloatingActionButton(
+                                onClick = {
+                                    onAction(SettingsActions.OnSave) // saves the selected theme
+                                },
+                                containerColor = MaterialTheme.colorScheme.secondary,
+                                contentColor = MaterialTheme.colorScheme.onSecondary,
+                            ) {
+                                Icon(
+                                    painter =
+                                        painterResource(
+                                            R.drawable.check_24dp,
+                                        ),
+                                    contentDescription = "Save settings",
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        },
+                    )
+                } else {
+                    Unit
+                }
             },
         ) { paddingValues ->
             Box {
@@ -438,7 +440,8 @@ fun SettingsScreenGen(
                     modifier =
                         Modifier.fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(paddingValues),
+                            .padding(paddingValues)
+                            .padding(horizontal = 8.dp),
                 ) {
                     Spacer(modifier = Modifier.size(10.dp))
                     if (state.hasUnsavedChanges) {

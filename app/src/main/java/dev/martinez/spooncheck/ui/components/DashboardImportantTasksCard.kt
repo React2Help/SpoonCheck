@@ -91,7 +91,7 @@ fun DashboardImportantTasksCard(
     tasks: List<Task>,
     modifier: Modifier = Modifier,
     onTaskComplete: (Task) -> Unit = {},
-    onTaskClick: (Task) -> Unit = {},
+    onTaskClick: (Long) -> Unit = {},
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -119,7 +119,7 @@ fun DashboardImportantTasksCard(
                     SwipeToCompleteTaskRow(
                         task = task,
                         onComplete = { onTaskComplete(task) },
-                        onClick = { onTaskClick(task) },
+                        onClick = { onTaskClick(task.id) },
                     )
                 }
                 if (index < tasks.lastIndex) {

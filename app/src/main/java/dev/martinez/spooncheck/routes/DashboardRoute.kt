@@ -14,6 +14,7 @@ fun DashboardRoute(
     onNavigateToPatterns: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToTaskCreation: () -> Unit,
+    onNavigateToTaskDetails: (Long) -> Unit,
     taskRepository: TaskRepository,
 ) {
     val viewModel: DashboardViewModel = viewModel {
@@ -27,5 +28,6 @@ fun DashboardRoute(
         onNavigateToTaskCreation = { onNavigateToTaskCreation() },
         onAction = { action -> viewModel.onAction(action) },
         state = uiState.value,
+        onNavigateToTaskDetails = onNavigateToTaskDetails,
     )
 }
