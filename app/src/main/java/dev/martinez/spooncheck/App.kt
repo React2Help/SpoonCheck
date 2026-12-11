@@ -45,11 +45,14 @@ fun App(taskRepository: TaskRepository, eventRepository: EventRepository) {
                 entryProvider {
                     entry<Dashboard> {
                         DashboardRoute(
-                            taskRepository = taskRepository,
                             onNavigateToTasks = { backstack.add(TaskList) },
                             onNavigateToPatterns = { backstack.add(Patterns) },
                             onNavigateToSettings = { backstack.add(Settings) },
                             onNavigateToTaskCreation = { backstack.add(CreateTaskDateEnabled) },
+                            taskRepository = taskRepository,
+                            onNavigateToTaskDetails = { taskId ->
+                                backstack.add(ViewTask(taskId = taskId))
+                            },
                         )
                     }
 

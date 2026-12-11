@@ -38,7 +38,15 @@ class DashboardScreenTest {
 
         val displayedCase = mutableStateOf(cases.first())
         composeRule.setSpoonContent {
-            DashboardScreen({}, {}, {}, {}, {}, displayedCase.value.state)
+            DashboardScreen(
+                onNavigateToTasks = {},
+                onNavigateToPatterns = {},
+                onNavigateToSettings = {},
+                onNavigateToTaskCreation = {},
+                onNavigateToTaskDetails = {},
+                onAction = {},
+                state = displayedCase.value.state,
+            )
         }
         cases.forEach { case ->
             displayedCase.value = case
@@ -58,6 +66,7 @@ class DashboardScreenTest {
                 onNavigateToTaskCreation = { destination = "create" },
                 onAction = {},
                 state = DashboardUIState(),
+                onNavigateToTaskDetails = {},
             )
         }
 
@@ -72,17 +81,20 @@ class DashboardScreenTest {
     }
 
     @Test
-    fun taskAndRoutineInteractions_emitExactActions() {
+    fun taskAndRoutineInteractions_forwardNavigationAndActions() {
         val task = uiTask(id = 91, title = "Unique dashboard task")
         val actions = mutableListOf<DashboardActions>()
+        var navigatedToTasks = false
+        var selectedTaskId: Long? = null
         composeRule.setSpoonContent {
             DashboardScreen(
-                {},
-                {},
-                {},
-                {},
-                actions::add,
-                DashboardUIState(importantTasks = listOf(task)),
+                onNavigateToTasks = { navigatedToTasks = true },
+                onNavigateToPatterns = {},
+                onNavigateToSettings = {},
+                onNavigateToTaskCreation = {},
+                onNavigateToTaskDetails = { selectedTaskId = it },
+                onAction = actions::add,
+                state = DashboardUIState(importantTasks = listOf(task)),
             )
         }
 
@@ -90,13 +102,8 @@ class DashboardScreenTest {
         composeRule.onNodeWithText(task.title).performClick()
         composeRule.onNodeWithText("+1 Rest Day").performClick()
 
-        assertEquals(
-            listOf(
-                DashboardActions.OnViewTasks,
-                DashboardActions.OnTaskClick(task.id),
-                DashboardActions.OnAddRestDay,
-            ),
-            actions,
-        )
+        assertEquals(true, navigatedToTasks)
+        assertEquals(task.id, selectedTaskId)
+        assertEquals(listOf(DashboardActions.OnAddRestDay), actions)
     }
 }
